@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import awhLogo from '@/assets/logo/awh-primary-cropped.svg'
 import ilmuTerapanLogo from '@/assets/logo/ilmuterapan.png'
 import telkomLogo from '@/assets/logo/telkomuniversity.png'
@@ -15,40 +16,20 @@ interface FormState {
 }
 
 export function LoginPage() {
+  const navigate = useNavigate()
   const [form, setForm] = useState<FormState>({
     email: '',
     password: '',
     acceptedTerms: false,
   })
-  const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({})
-  const [statusMessage, setStatusMessage] = useState<string | null>(null)
 
   const handleChange = <K extends keyof FormState>(field: K, value: FormState[K]) => {
     setForm((prev) => ({ ...prev, [field]: value }))
-    setErrors((prev) => ({ ...prev, [field]: undefined }))
-    setStatusMessage(null)
   }
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-
-    const nextErrors: Partial<Record<keyof FormState, string>> = {}
-    if (!form.email.trim() || !form.email.includes('@')) {
-      nextErrors.email = 'Masukkan alamat email yang valid'
-    }
-    if (form.password.length < 6) {
-      nextErrors.password = 'Password minimal 6 karakter'
-    }
-    if (!form.acceptedTerms) {
-      nextErrors.acceptedTerms = 'Setujui syarat & ketentuan terlebih dahulu'
-    }
-
-    if (Object.keys(nextErrors).length > 0) {
-      setErrors(nextErrors)
-      return
-    }
-
-    setStatusMessage(`Berhasil masuk sebagai ${form.email}`)
+    navigate('/dashboard')
   }
 
   return (
@@ -85,12 +66,8 @@ export function LoginPage() {
                   placeholder="nama@email.com"
                   value={form.email}
                   onChange={(e) => handleChange('email', e.target.value)}
-                  aria-invalid={Boolean(errors.email)}
                   className="h-10 bg-white border-slate-200 focus-visible:border-[#17433F] focus-visible:ring-[#17433F]/20"
                 />
-                {errors.email && (
-                  <p className="text-[11px] text-[#4B1426]">{errors.email}</p>
-                )}
               </div>
 
               <div className="space-y-1.5">
@@ -106,16 +83,12 @@ export function LoginPage() {
                   placeholder="••••••••"
                   value={form.password}
                   onChange={(e) => handleChange('password', e.target.value)}
-                  aria-invalid={Boolean(errors.password)}
                   className="h-10 bg-white border-slate-200 focus-visible:border-[#17433F] focus-visible:ring-[#17433F]/20"
                 />
-                {errors.password && (
-                  <p className="text-[11px] text-[#4B1426]">{errors.password}</p>
-                )}
               </div>
 
               {/* Checkbox */}
-              <div className="pt-1 space-y-1">
+              <div className="pt-1">
                 <div className="flex items-center gap-2.5">
                   <Checkbox
                     id="terms"
@@ -136,18 +109,7 @@ export function LoginPage() {
                     .
                   </Label>
                 </div>
-                {errors.acceptedTerms && (
-                  <p className="text-[11px] text-[#4B1426]">
-                    {errors.acceptedTerms}
-                  </p>
-                )}
               </div>
-
-              {statusMessage && (
-                <p className="text-xs font-medium text-[#558467]">
-                  {statusMessage}
-                </p>
-              )}
 
               {/* Submit Button */}
               <div className="pt-2">
