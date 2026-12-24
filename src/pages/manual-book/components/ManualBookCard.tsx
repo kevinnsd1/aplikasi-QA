@@ -2,6 +2,7 @@ import { useState } from 'react'
 import {
   BookOpen,
   Calendar,
+  Download,
   ExternalLink,
   Eye,
   FileText,
@@ -26,6 +27,34 @@ interface ManualBookCardProps {
   onDelete: (id: string) => void
 }
 
+function createSamplePdfUrl(book: ManualBookItem): string {
+  const safeTitle = book.title.replace(/[()\\]/g, '')
+  const safeDesc = book.description.replace(/[()\\]/g, '').slice(0, 95)
+  const content = `BT /F1 18 Tf 50 750 Td (${safeTitle}) Tj /F1 11 Tf 0 -28 Td (Versi: ${book.version} | Diperbarui: ${book.updatedAt}) Tj 0 -24 Td (${safeDesc}) Tj ET`
+  const pdf = `%PDF-1.4
+1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj
+2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj
+3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj
+4 0 obj << /Length ${content.length} >> stream
+${content}
+endstream endobj
+5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000000500 00000 n 
+trailer << /Size 6 /Root 1 0 R >>
+startxref
+570
+%%EOF`
+  const blob = new Blob([pdf], { type: 'application/pdf' })
+  return URL.createObjectURL(blob)
+}
+
 export function ManualBookCard({
   book,
   appName,
@@ -33,6 +62,23 @@ export function ManualBookCard({
 }: ManualBookCardProps) {
   const [detailOpen, setDetailOpen] = useState(false)
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
+
+  const handleViewPdf = () => {
+    const url = book.pdfUrl ?? createSamplePdfUrl(book)
+    window.open(url, '_blank', 'noopener,noreferrer')
+  }
+
+  const handleDownloadPdf = () => {
+    const url = book.pdfUrl ?? createSamplePdfUrl(book)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = book.pdfName.endsWith('.pdf')
+      ? book.pdfName
+      : `${book.pdfName}.pdf`
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+  }
 
   return (
     <>
@@ -111,27 +157,27 @@ export function ManualBookCard({
             {book.updatedAt}
           </span>
 
-          {book.pdfUrl ? (
-            <a
-              href={book.pdfUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#4B1426] hover:bg-[#3A0F1D] px-3 py-1.5 text-xs font-semibold text-[#EFEABB] transition-colors"
-            >
-              Buka PDF
-              <ExternalLink className="size-3.5" />
-            </a>
-          ) : (
+          <div className="flex items-center gap-1.5">
             <Button
               type="button"
               size="sm"
               variant="outline"
-              onClick={() => setDetailOpen(true)}
-              className="h-8 text-xs border-slate-200 text-[#17433F] cursor-pointer"
+              onClick={handleViewPdf}
+              className="h-8 px-2.5 text-xs border-slate-200 text-[#17433F] hover:bg-[#558467]/10 cursor-pointer gap-1"
             >
-              Lihat Detail
+              <ExternalLink className="size-3.5" />
+              Lihat PDF
             </Button>
-          )}
+            <Button
+              type="button"
+              size="sm"
+              onClick={handleDownloadPdf}
+              className="h-8 px-2.5 text-xs bg-[#4B1426] hover:bg-[#3A0F1D] text-[#EFEABB] font-semibold cursor-pointer gap-1"
+            >
+              <Download className="size-3.5" />
+              Download
+            </Button>
+          </div>
         </CardContent>
       </Card>
 
@@ -165,7 +211,7 @@ export function ManualBookCard({
               </p>
             </div>
 
-            <div className="flex items-center justify-between gap-3 rounded-xl bg-[#F7F8F6] p-3.5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl bg-[#F7F8F6] p-3.5">
               <div className="flex items-center gap-2.5 min-w-0">
                 <FileText className="size-5 text-[#4B1426] shrink-0" />
                 <div className="min-w-0">
@@ -177,17 +223,27 @@ export function ManualBookCard({
                   </span>
                 </div>
               </div>
-              {book.pdfUrl && (
-                <a
-                  href={book.pdfUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#4B1426] hover:bg-[#3A0F1D] px-3 py-1.5 text-xs font-semibold text-[#EFEABB] shrink-0"
+              <div className="flex items-center gap-2 shrink-0">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={handleViewPdf}
+                  className="h-8 px-3 text-xs bg-white border-slate-200 text-[#17433F] cursor-pointer gap-1.5"
                 >
-                  Buka PDF
                   <ExternalLink className="size-3.5" />
-                </a>
-              )}
+                  Lihat PDF
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={handleDownloadPdf}
+                  className="h-8 px-3 text-xs bg-[#4B1426] hover:bg-[#3A0F1D] text-[#EFEABB] font-semibold cursor-pointer gap-1.5"
+                >
+                  <Download className="size-3.5" />
+                  Download
+                </Button>
+              </div>
             </div>
           </div>
         </DialogContent>
