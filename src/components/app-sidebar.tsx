@@ -28,9 +28,9 @@ import {
 } from '@/components/ui/sidebar'
 
 const bugSubItems = [
-  { title: 'Kategori Aplikasi', path: '/bugs/categories' },
-  { title: 'Daftar Aplikasi', path: '/bugs/apps' },
   { title: 'Daftar Bug', path: '/bugs/list' },
+  { title: 'Daftar Aplikasi', path: '/bugs/apps' },
+  { title: 'Kategori Aplikasi', path: '/bugs/categories' },
 ]
 
 export function AppSidebar() {

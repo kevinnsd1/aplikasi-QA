@@ -22,7 +22,7 @@ function App() {
           <Route path="/" element={<LandingRoute />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/dashboard" element={<DashboardPage />} />
-          <Route path="/bugs" element={<Navigate to="/bugs/categories" replace />} />
+          <Route path="/bugs" element={<Navigate to="/bugs/list" replace />} />
           <Route path="/bugs/categories" element={<CategoriesPage />} />
           <Route path="/bugs/apps" element={<AppsPage />} />
           <Route path="/bugs/list" element={<BugsListPage />} />

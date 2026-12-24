@@ -117,7 +117,7 @@ export function AddTestDocModal({ apps, onAddTestDoc }: AddTestDocModalProps) {
         Tambah Dokumentasi
       </DialogTrigger>
 
-      <DialogContent className="sm:max-w-[560px] max-h-[90vh] overflow-y-auto bg-white">
+      <DialogContent className="sm:max-w-[680px] max-h-[90vh] overflow-y-auto bg-white">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-[#17433F]">
             <ClipboardCheck className="size-5 text-[#558467]" />

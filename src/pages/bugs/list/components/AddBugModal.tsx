@@ -95,7 +95,7 @@ export function AddBugModal({ apps, onAddBug }: AddBugModalProps) {
         Tambah Bug
       </DialogTrigger>
 
-      <DialogContent className="sm:max-w-[500px] bg-white">
+      <DialogContent className="sm:max-w-[580px] bg-white">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-[#17433F]">
             <Bug className="size-5 text-[#4B1426]" />

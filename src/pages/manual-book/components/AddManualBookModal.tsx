@@ -102,7 +102,7 @@ export function AddManualBookModal({
         Upload Manual Book
       </DialogTrigger>
 
-      <DialogContent className="sm:max-w-[540px] max-h-[90vh] overflow-y-auto bg-white">
+      <DialogContent className="sm:max-w-[680px] bg-white">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-[#17433F]">
             <BookOpen className="size-5 text-[#558467]" />
@@ -184,92 +184,93 @@ export function AddManualBookModal({
             />
           </div>
 
-          {/* Upload Foto Cover */}
-          <div className="space-y-1.5">
-            <Label className="text-xs font-semibold">
-              Foto Cover (Opsional)
-            </Label>
-            {coverUrl ? (
-              <div className="relative rounded-xl border border-slate-200 overflow-hidden bg-slate-50">
-                <img
-                  src={coverUrl}
-                  alt="Preview cover manual book"
-                  className="h-36 w-full object-cover"
-                />
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => setCoverUrl(undefined)}
-                  className="absolute top-2 right-2 size-7 rounded-full bg-white/90 text-slate-600 hover:text-rose-600 shadow-xs cursor-pointer"
-                  aria-label="Hapus cover"
-                >
-                  <X className="size-4" />
-                </Button>
-              </div>
-            ) : (
-              <label className="flex flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-slate-300 bg-[#F7F8F6] px-4 py-4 text-center cursor-pointer hover:border-[#558467] transition-colors">
-                <ImagePlus className="size-5 text-[#558467]" />
-                <span className="text-xs font-medium text-[#17433F]">
-                  Pilih foto cover manual book
-                </span>
-                <span className="text-[11px] text-slate-400">
-                  PNG, JPG, WEBP
-                </span>
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handleCoverChange}
-                  className="hidden"
-                />
-              </label>
-            )}
-          </div>
+          {/* Upload Foto Cover & Upload PDF Side-by-Side */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {/* Upload Foto Cover */}
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold">
+                Foto Cover (Opsional)
+              </Label>
+              {coverUrl ? (
+                <div className="relative rounded-xl border border-slate-200 overflow-hidden bg-slate-50 h-28">
+                  <img
+                    src={coverUrl}
+                    alt="Preview cover manual book"
+                    className="h-full w-full object-cover"
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => setCoverUrl(undefined)}
+                    className="absolute top-2 right-2 size-7 rounded-full bg-white/90 text-slate-600 hover:text-rose-600 shadow-xs cursor-pointer"
+                    aria-label="Hapus cover"
+                  >
+                    <X className="size-4" />
+                  </Button>
+                </div>
+              ) : (
+                <label className="flex flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-slate-300 bg-[#F7F8F6] px-4 h-28 text-center cursor-pointer hover:border-[#558467] transition-colors">
+                  <ImagePlus className="size-5 text-[#558467]" />
+                  <span className="text-xs font-medium text-[#17433F]">
+                    Pilih foto cover
+                  </span>
+                  <span className="text-[11px] text-slate-400">
+                    PNG, JPG, WEBP
+                  </span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleCoverChange}
+                    className="hidden"
+                  />
+                </label>
+              )}
+            </div>
 
-          {/* Upload PDF */}
-          <div className="space-y-1.5">
-            <Label className="text-xs font-semibold">
-              File Manual Book (PDF) *
-            </Label>
-            {pdfName ? (
-              <div className="flex items-center justify-between gap-2 rounded-xl border border-[#558467]/40 bg-[#558467]/10 px-3.5 py-2.5">
-                <div className="flex items-center gap-2 min-w-0">
-                  <FileText className="size-4 text-[#17433F] shrink-0" />
-                  <span className="truncate text-xs font-semibold text-[#17433F]">
+            {/* Upload PDF */}
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold">
+                File Manual Book (PDF) *
+              </Label>
+              {pdfName ? (
+                <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-[#558467]/40 bg-[#558467]/10 px-4 h-28 text-center relative">
+                  <FileText className="size-6 text-[#17433F]" />
+                  <span className="w-full truncate text-xs font-semibold text-[#17433F]">
                     {pdfName}
                   </span>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => {
+                      setPdfName('')
+                      setPdfUrl(undefined)
+                    }}
+                    className="absolute top-2 right-2 size-7 rounded-full bg-white/80 text-slate-500 hover:text-rose-600 cursor-pointer"
+                    aria-label="Hapus file PDF"
+                  >
+                    <X className="size-4" />
+                  </Button>
                 </div>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => {
-                    setPdfName('')
-                    setPdfUrl(undefined)
-                  }}
-                  className="size-7 text-slate-500 hover:text-rose-600 cursor-pointer shrink-0"
-                  aria-label="Hapus file PDF"
-                >
-                  <X className="size-4" />
-                </Button>
-              </div>
-            ) : (
-              <label className="flex flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-[#4B1426]/40 bg-[#4B1426]/5 px-4 py-4 text-center cursor-pointer hover:border-[#4B1426] transition-colors">
-                <FileText className="size-5 text-[#4B1426]" />
-                <span className="text-xs font-medium text-[#4B1426]">
-                  Klik untuk upload file PDF
-                </span>
-                <span className="text-[11px] text-slate-400">
-                  Format .pdf
-                </span>
-                <input
-                  type="file"
-                  accept="application/pdf,.pdf"
-                  onChange={handlePdfChange}
-                  className="hidden"
-                />
-              </label>
-            )}
+              ) : (
+                <label className="flex flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-[#4B1426]/40 bg-[#4B1426]/5 px-4 h-28 text-center cursor-pointer hover:border-[#4B1426] transition-colors">
+                  <FileText className="size-5 text-[#4B1426]" />
+                  <span className="text-xs font-medium text-[#4B1426]">
+                    Upload file PDF
+                  </span>
+                  <span className="text-[11px] text-slate-400">
+                    Format .pdf
+                  </span>
+                  <input
+                    type="file"
+                    accept="application/pdf,.pdf"
+                    onChange={handlePdfChange}
+                    className="hidden"
+                  />
+                </label>
+              )}
+            </div>
           </div>
 
           <DialogFooter className="pt-2">
