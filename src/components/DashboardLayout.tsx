@@ -51,18 +51,18 @@ export function DashboardLayout({ title, children }: DashboardLayoutProps) {
         }
       >
         <AppSidebar />
-        <SidebarInset className="bg-[#F7F8F6] text-[#17433F] font-sans">
-          <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-4 border-b border-slate-200/80 bg-white/90 px-4 sm:px-6 backdrop-blur-sm">
+        <SidebarInset className="min-w-0 bg-[#F7F8F6] text-[#17433F] font-sans">
+          <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-slate-200/80 bg-white/90 px-4 sm:px-6 backdrop-blur-sm">
             <div className="flex items-center gap-2 min-w-0">
               <RotatingSidebarTrigger />
-              <Separator orientation="vertical" className="mr-2 h-4" />
+              <Separator orientation="vertical" className="mr-1.5 h-4" />
               <span className="truncate text-sm font-semibold text-[#17433F]">
                 {title}
               </span>
             </div>
 
             {/* Partner Logos: AWH, Telkom University, Fakultas Ilmu Terapan */}
-            <div className="hidden sm:flex items-center gap-3.5 shrink-0">
+            <div className="hidden md:flex items-center gap-3.5 shrink-0">
               <img
                 src={awhLogo}
                 alt="AWH"
@@ -83,7 +83,9 @@ export function DashboardLayout({ title, children }: DashboardLayoutProps) {
             </div>
           </header>
 
-          <main className="flex-1 p-6 sm:p-8 space-y-6">{children}</main>
+          <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 space-y-5 sm:space-y-6">
+            {children}
+          </main>
         </SidebarInset>
       </SidebarProvider>
     </TooltipProvider>

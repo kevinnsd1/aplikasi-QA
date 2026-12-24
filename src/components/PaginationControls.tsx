@@ -40,10 +40,10 @@ export function PaginationControls({
           size="sm"
           disabled={currentPage <= 1}
           onClick={() => onPageChange(currentPage - 1)}
-          className="h-8 px-2.5 text-xs bg-white border-slate-200 text-[#17433F] cursor-pointer"
+          className="h-8 px-2 sm:px-2.5 text-xs bg-white border-slate-200 text-[#17433F] cursor-pointer"
         >
-          <ChevronLeft className="size-4 mr-1" />
-          Sebelumnya
+          <ChevronLeft className="size-4 sm:mr-1" />
+          <span className="hidden sm:inline">Sebelumnya</span>
         </Button>
 
         {pages.map((page) => (
@@ -69,10 +69,10 @@ export function PaginationControls({
           size="sm"
           disabled={currentPage >= totalPages}
           onClick={() => onPageChange(currentPage + 1)}
-          className="h-8 px-2.5 text-xs bg-white border-slate-200 text-[#17433F] cursor-pointer"
+          className="h-8 px-2 sm:px-2.5 text-xs bg-white border-slate-200 text-[#17433F] cursor-pointer"
         >
-          Selanjutnya
-          <ChevronRight className="size-4 ml-1" />
+          <span className="hidden sm:inline">Selanjutnya</span>
+          <ChevronRight className="size-4 sm:ml-1" />
         </Button>
       </div>
     </div>

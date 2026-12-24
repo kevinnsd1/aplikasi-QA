@@ -56,7 +56,7 @@ export function TestingDocsPage() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
           <Select
             value={filterApp}
             onValueChange={(val) => {
@@ -68,7 +68,7 @@ export function TestingDocsPage() {
           >
             <SelectTrigger
               aria-label="Filter aplikasi"
-              className="h-9 w-[190px] bg-white border-slate-200 text-xs font-medium text-[#17433F]"
+              className="h-9 flex-1 sm:flex-none sm:w-[190px] bg-white border-slate-200 text-xs font-medium text-[#17433F]"
             >
               <span className="truncate">{selectedAppLabel}</span>
             </SelectTrigger>
@@ -93,7 +93,7 @@ export function TestingDocsPage() {
           >
             <SelectTrigger
               aria-label="Filter status"
-              className="h-9 w-[140px] bg-white border-slate-200 text-xs font-medium text-[#17433F]"
+              className="h-9 flex-1 sm:flex-none sm:w-[140px] bg-white border-slate-200 text-xs font-medium text-[#17433F]"
             >
               <span className="truncate">{selectedStatusLabel}</span>
             </SelectTrigger>

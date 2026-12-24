@@ -64,7 +64,7 @@ export function AppsPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
           <Select
             value={filterCategory}
             onValueChange={(val) => {
@@ -76,7 +76,7 @@ export function AppsPage() {
           >
             <SelectTrigger
               aria-label="Filter kategori"
-              className="h-9 w-[190px] bg-white border-slate-200 text-xs font-medium text-[#17433F]"
+              className="h-9 flex-1 sm:flex-none sm:w-[190px] bg-white border-slate-200 text-xs font-medium text-[#17433F]"
             >
               <span className="truncate">{selectedFilterCatLabel}</span>
             </SelectTrigger>
