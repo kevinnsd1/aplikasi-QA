@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import {
   BookOpen,
@@ -37,8 +37,12 @@ export function AppSidebar() {
   const navigate = useNavigate()
   const location = useLocation()
   const isBugRoute = location.pathname.startsWith('/bugs')
-  const [bugMenuOpen, setBugMenuOpen] = useState<boolean>(true)
+  const [bugMenuOpen, setBugMenuOpen] = useState<boolean>(isBugRoute)
   const [logoutOpen, setLogoutOpen] = useState(false)
+
+  useEffect(() => {
+    setBugMenuOpen(isBugRoute)
+  }, [isBugRoute])
 
   return (
     <Sidebar collapsible="icon">
