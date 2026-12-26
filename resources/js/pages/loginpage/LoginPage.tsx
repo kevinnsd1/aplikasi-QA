@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { toast } from 'sonner'
 import awhLogo from '@/assets/logo/awh-primary-cropped.svg'
 import ilmuTerapanLogo from '@/assets/logo/ilmuterapan.png'
 import telkomLogo from '@/assets/logo/telkomuniversity.png'
@@ -8,6 +9,8 @@ import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { useAuth } from '@/context/AuthContext'
+import { ApiError } from '@/lib/api'
 
 interface FormState {
   email: string
@@ -17,19 +20,53 @@ interface FormState {
 
 export function LoginPage() {
   const navigate = useNavigate()
+  const location = useLocation()
+  const { login } = useAuth()
   const [form, setForm] = useState<FormState>({
     email: '',
     password: '',
     acceptedTerms: false,
   })
+  const [submitting, setSubmitting] = useState(false)
 
   const handleChange = <K extends keyof FormState>(field: K, value: FormState[K]) => {
     setForm((prev) => ({ ...prev, [field]: value }))
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    navigate('/dashboard')
+    if (!form.email.trim() || !form.password) {
+      toast.warning('Data belum lengkap', {
+        description: 'Email dan password wajib diisi.',
+      })
+      return
+    }
+    if (!form.acceptedTerms) {
+      toast.warning('Persetujuan diperlukan', {
+        description: 'Silakan centang syarat dan ketentuan terlebih dahulu.',
+      })
+      return
+    }
+
+    try {
+      setSubmitting(true)
+      await login(form.email.trim(), form.password)
+      toast.success('Login berhasil!', {
+        description: 'Selamat datang kembali di Vero QA Monitoring.',
+      })
+      const redirectTo =
+        (location.state as { from?: string } | null)?.from || '/dashboard'
+      navigate(redirectTo, { replace: true })
+    } catch (err) {
+      toast.error('Login gagal', {
+        description:
+          err instanceof ApiError
+            ? err.message
+            : 'Gagal terhubung ke server. Coba lagi.',
+      })
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -63,10 +100,11 @@ export function LoginPage() {
                 <Input
                   id="email"
                   type="email"
-                  placeholder="nama@email.com"
+                  placeholder="admin@vero.test"
                   value={form.email}
                   onChange={(e) => handleChange('email', e.target.value)}
                   className="h-10 bg-white border-slate-200 focus-visible:border-[#17433F] focus-visible:ring-[#17433F]/20"
+                  disabled={submitting}
                 />
               </div>
 
@@ -84,6 +122,7 @@ export function LoginPage() {
                   value={form.password}
                   onChange={(e) => handleChange('password', e.target.value)}
                   className="h-10 bg-white border-slate-200 focus-visible:border-[#17433F] focus-visible:ring-[#17433F]/20"
+                  disabled={submitting}
                 />
               </div>
 
@@ -97,6 +136,7 @@ export function LoginPage() {
                       handleChange('acceptedTerms', checked === true)
                     }
                     className="border-slate-300 data-[state=checked]:bg-[#17433F] data-[state=checked]:border-[#17433F]"
+                    disabled={submitting}
                   />
                   <Label
                     htmlFor="terms"
@@ -115,9 +155,10 @@ export function LoginPage() {
               <div className="pt-2">
                 <Button
                   type="submit"
+                  disabled={submitting}
                   className="w-full h-10 bg-[#4B1426] hover:bg-[#3A0F1D] text-[#EFEABB] font-semibold cursor-pointer"
                 >
-                  Log In
+                  {submitting ? 'Memproses...' : 'Log In'}
                 </Button>
               </div>
             </form>

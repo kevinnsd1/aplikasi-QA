@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { AlertTriangle, Bug, CheckCircle2, Clock } from "lucide-react";
 import {
   Bar,
@@ -20,55 +21,21 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useQaData } from "@/context/QaDataContext";
+import { apiRequest } from "@/lib/api";
 
-const summaryCards = [
-  {
-    title: "Total Bug Ditemukan",
-    value: "128",
-    description: "Dari seluruh siklus pengujian aktif",
-    icon: Bug,
-    accent: "text-[#4B1426] bg-[#4B1426]/10",
-  },
-  {
-    title: "Berhasil Diperbaiki",
-    value: "96",
-    description: "75% tingkat penyelesaian",
-    icon: CheckCircle2,
-    accent: "text-[#17433F] bg-[#558467]/20",
-  },
-  {
-    title: "Sedang Dikerjakan",
-    value: "21",
-    description: "Dalam proses perbaikan programmer",
-    icon: Clock,
-    accent: "text-amber-700 bg-amber-100",
-  },
-  {
-    title: "Prioritas Critical",
-    value: "11",
-    description: "Perlu penanganan segera",
-    icon: AlertTriangle,
-    accent: "text-rose-700 bg-rose-100",
-  },
-];
+interface MonthlyBugPoint {
+  bulan: string;
+  ditemukan: number;
+  teratasi: number;
+}
 
-const monthlyBugData = [
-  { bulan: "Jul", ditemukan: 24, teratasi: 19 },
-  { bulan: "Agu", ditemukan: 18, teratasi: 16 },
-  { bulan: "Sep", ditemukan: 28, teratasi: 22 },
-  { bulan: "Okt", ditemukan: 22, teratasi: 18 },
-  { bulan: "Nov", ditemukan: 19, teratasi: 14 },
-  { bulan: "Des", ditemukan: 17, teratasi: 15 },
-];
-
-const resolutionTrendData = [
-  { minggu: "Mgg 1", selesai: 68, tepatWaktu: 62 },
-  { minggu: "Mgg 2", selesai: 72, tepatWaktu: 66 },
-  { minggu: "Mgg 3", selesai: 70, tepatWaktu: 65 },
-  { minggu: "Mgg 4", selesai: 78, tepatWaktu: 74 },
-  { minggu: "Mgg 5", selesai: 82, tepatWaktu: 79 },
-  { minggu: "Mgg 6", selesai: 88, tepatWaktu: 84 },
-];
+interface ResolutionTrendPoint {
+  minggu: string;
+  selesai: number;
+  tepatWaktu: number;
+}
 
 interface AppBugReport {
   id: string;
@@ -81,58 +48,18 @@ interface AppBugReport {
   status: "Stabil" | "Dalam Perbaikan" | "Perlu Perhatian";
 }
 
-const appReports: AppBugReport[] = [
-  {
-    id: "APP-01",
-    aplikasi: "Portal Akademik FIT",
-    pic: "Raka Pratama",
-    totalBug: 34,
-    teratasi: 30,
-    sisaBug: 4,
-    critical: 0,
-    status: "Stabil",
-  },
-  {
-    id: "APP-02",
-    aplikasi: "Sistem Presensi Mobile",
-    pic: "Nadia Putri",
-    totalBug: 28,
-    teratasi: 20,
-    sisaBug: 8,
-    critical: 3,
-    status: "Dalam Perbaikan",
-  },
-  {
-    id: "APP-03",
-    aplikasi: "E-Commerce AWH Store",
-    pic: "Dimas Saputra",
-    totalBug: 31,
-    teratasi: 19,
-    sisaBug: 12,
-    critical: 5,
-    status: "Perlu Perhatian",
-  },
-  {
-    id: "APP-04",
-    aplikasi: "Dashboard Keuangan Internal",
-    pic: "Ayu Lestari",
-    totalBug: 19,
-    teratasi: 17,
-    sisaBug: 2,
-    critical: 0,
-    status: "Stabil",
-  },
-  {
-    id: "APP-05",
-    aplikasi: "Aplikasi Helpdesk Tiket",
-    pic: "Fajar Nugroho",
-    totalBug: 16,
-    teratasi: 10,
-    sisaBug: 6,
-    critical: 3,
-    status: "Dalam Perbaikan",
-  },
-];
+interface DashboardResponse {
+  summary: {
+    totalBugs: number;
+    solvedBugs: number;
+    solveRate: number;
+    inProgressBugs: number;
+    criticalBugs: number;
+  };
+  monthlyBugData: MonthlyBugPoint[];
+  resolutionTrendData: ResolutionTrendPoint[];
+  appReports: AppBugReport[];
+}
 
 const statusBadgeVariant: Record<
   AppBugReport["status"],
@@ -144,6 +71,72 @@ const statusBadgeVariant: Record<
 };
 
 export function DashboardPage() {
+  const { bugs, apps, loading: qaLoading } = useQaData();
+  const [dashboard, setDashboard] = useState<DashboardResponse | null>(null);
+  const [dashLoading, setDashLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    setDashLoading(true);
+    void apiRequest<{ data: DashboardResponse }>("/api/dashboard")
+      .then((res) => {
+        if (active) setDashboard(res.data);
+      })
+      .catch((err) => console.error("Gagal memuat data dashboard:", err))
+      .finally(() => {
+        if (active) setDashLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [bugs, apps]);
+
+  const isLoading = (qaLoading || dashLoading) && !dashboard;
+
+  const summary = dashboard?.summary ?? {
+    totalBugs: 0,
+    solvedBugs: 0,
+    solveRate: 0,
+    inProgressBugs: 0,
+    criticalBugs: 0,
+  };
+
+  const summaryCards = [
+    {
+      title: "Total Bug Ditemukan",
+      value: String(summary.totalBugs),
+      description: "Dari seluruh siklus pengujian aktif",
+      icon: Bug,
+      accent: "text-[#4B1426] bg-[#4B1426]/10",
+    },
+    {
+      title: "Berhasil Diperbaiki",
+      value: String(summary.solvedBugs),
+      description: `${summary.solveRate}% tingkat penyelesaian`,
+      icon: CheckCircle2,
+      accent: "text-[#17433F] bg-[#558467]/20",
+    },
+    {
+      title: "Sedang Dikerjakan",
+      value: String(summary.inProgressBugs),
+      description: "Dalam proses perbaikan programmer",
+      icon: Clock,
+      accent: "text-amber-700 bg-amber-100",
+    },
+    {
+      title: "Prioritas Critical",
+      value: String(summary.criticalBugs),
+      description: "Perlu penanganan segera",
+      icon: AlertTriangle,
+      accent: "text-rose-700 bg-rose-100",
+    },
+  ];
+
+  const monthlyBugData = dashboard?.monthlyBugData ?? [];
+  const resolutionTrendData = dashboard?.resolutionTrendData ?? [];
+  const appReports = dashboard?.appReports ?? [];
+
   return (
     <DashboardLayout title="Dashboard Monitoring QA">
       <div>
@@ -158,32 +151,48 @@ export function DashboardPage() {
 
       {/* Summary Cards */}
       <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        {summaryCards.map((item) => {
-          const Icon = item.icon;
-          return (
-            <Card
-              key={item.title}
-              className="border-slate-200/80 bg-white shadow-xs"
-            >
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                  {item.title}
-                </CardTitle>
-                <div className={`rounded-lg p-2 ${item.accent}`}>
-                  <Icon className="h-4 w-4" />
-                </div>
-              </CardHeader>
-              <CardContent>
-                <p className="text-3xl font-bold text-[#17433F]">
-                  {item.value}
-                </p>
-                <CardDescription className="text-xs mt-1">
-                  {item.description}
-                </CardDescription>
-              </CardContent>
-            </Card>
-          );
-        })}
+        {isLoading
+          ? Array.from({ length: 4 }).map((_, idx) => (
+              <Card
+                key={idx}
+                className="border-slate-200/80 bg-white shadow-xs"
+              >
+                <CardHeader className="flex flex-row items-center justify-between pb-2">
+                  <Skeleton className="h-3.5 w-28" />
+                  <Skeleton className="size-8 rounded-lg" />
+                </CardHeader>
+                <CardContent className="space-y-2">
+                  <Skeleton className="h-9 w-16" />
+                  <Skeleton className="h-3 w-40" />
+                </CardContent>
+              </Card>
+            ))
+          : summaryCards.map((item) => {
+              const Icon = item.icon;
+              return (
+                <Card
+                  key={item.title}
+                  className="border-slate-200/80 bg-white shadow-xs"
+                >
+                  <CardHeader className="flex flex-row items-center justify-between pb-2">
+                    <CardTitle className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                      {item.title}
+                    </CardTitle>
+                    <div className={`rounded-lg p-2 ${item.accent}`}>
+                      <Icon className="h-4 w-4" />
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-3xl font-bold text-[#17433F]">
+                      {item.value}
+                    </p>
+                    <CardDescription className="text-xs mt-1">
+                      {item.description}
+                    </CardDescription>
+                  </CardContent>
+                </Card>
+              );
+            })}
       </section>
 
       {/* Side-by-Side Charts: Bar Chart & Line Chart */}
@@ -199,6 +208,9 @@ export function DashboardPage() {
             </CardDescription>
           </CardHeader>
           <CardContent>
+            {isLoading ? (
+              <Skeleton className="h-[280px] w-full rounded-lg" />
+            ) : (
             <div className="h-[280px] w-full">
               <ResponsiveContainer width="100%" height="100%" debounce={220}>
                 <BarChart
@@ -248,6 +260,7 @@ export function DashboardPage() {
                 </BarChart>
               </ResponsiveContainer>
             </div>
+            )}
           </CardContent>
         </Card>
 
@@ -262,6 +275,9 @@ export function DashboardPage() {
             </CardDescription>
           </CardHeader>
           <CardContent>
+            {isLoading ? (
+              <Skeleton className="h-[280px] w-full rounded-lg" />
+            ) : (
             <div className="h-[280px] w-full">
               <ResponsiveContainer width="100%" height="100%" debounce={220}>
                 <LineChart
@@ -319,6 +335,7 @@ export function DashboardPage() {
                 </LineChart>
               </ResponsiveContainer>
             </div>
+            )}
           </CardContent>
         </Card>
       </section>
@@ -349,10 +366,35 @@ export function DashboardPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 text-sm">
-                  {appReports.map((row) => {
-                    const percent = Math.round(
-                      (row.teratasi / row.totalBug) * 100,
-                    );
+                  {isLoading
+                    ? Array.from({ length: 5 }).map((_, idx) => (
+                        <tr key={idx}>
+                          <td className="py-3.5 pr-4 space-y-1.5">
+                            <Skeleton className="h-4 w-44" />
+                            <Skeleton className="h-3 w-28" />
+                          </td>
+                          <td className="py-3.5 px-4">
+                            <Skeleton className="h-4 w-8 mx-auto" />
+                          </td>
+                          <td className="py-3.5 px-4">
+                            <Skeleton className="h-4 w-8 mx-auto" />
+                          </td>
+                          <td className="py-3.5 px-4">
+                            <Skeleton className="h-4 w-14 mx-auto" />
+                          </td>
+                          <td className="py-3.5 px-4">
+                            <Skeleton className="h-2.5 w-full rounded-full" />
+                          </td>
+                          <td className="py-3.5 pl-4 text-right">
+                            <Skeleton className="h-5 w-24 ml-auto rounded-full" />
+                          </td>
+                        </tr>
+                      ))
+                    : appReports.map((row) => {
+                    const percent =
+                      row.totalBug > 0
+                        ? Math.round((row.teratasi / row.totalBug) * 100)
+                        : 100;
                     return (
                       <tr
                         key={row.id}
@@ -362,7 +404,10 @@ export function DashboardPage() {
                           <div className="font-semibold text-[#17433F]">
                             {row.aplikasi}
                           </div>
-                          <div className="text-xs text-slate-400">{row.id}</div>
+                          <div className="text-xs text-slate-400">
+                            {row.id}
+                            {row.pic && row.pic !== "-" ? ` • ${row.pic}` : ""}
+                          </div>
                         </td>
                         <td className="py-3.5 px-4 text-center font-semibold text-slate-700">
                           {row.totalBug}

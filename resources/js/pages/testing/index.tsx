@@ -8,17 +8,27 @@ import {
   SelectItem,
   SelectTrigger,
 } from '@/components/ui/select'
-import { useQaData } from '@/context/QaDataContext'
+import { Skeleton } from '@/components/ui/skeleton'
+import { useQaData, type TestDocItem } from '@/context/QaDataContext'
 import { AddTestDocModal } from './components/AddTestDocModal'
+import { EditTestDocModal } from './components/EditTestDocModal'
 import { TestDocCard } from './components/TestDocCard'
 
 export function TestingDocsPage() {
-  const { apps, testDocs, addTestDoc, updateTestDocStatus, deleteTestDoc } =
-    useQaData()
+  const {
+    apps,
+    testDocs,
+    loading,
+    addTestDoc,
+    updateTestDoc,
+    updateTestDocStatus,
+    deleteTestDoc,
+  } = useQaData()
 
   const [filterApp, setFilterApp] = useState<string>('all')
   const [filterStatus, setFilterStatus] = useState<string>('all')
   const [currentPage, setCurrentPage] = useState(1)
+  const [editTarget, setEditTarget] = useState<TestDocItem | null>(null)
   const pageSize = 4
 
   const filteredDocs = testDocs.filter((doc) => {
@@ -114,7 +124,26 @@ export function TestingDocsPage() {
           Menampilkan {filteredDocs.length} dokumentasi pengujian
         </p>
 
-        {filteredDocs.length === 0 ? (
+        {loading ? (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            {Array.from({ length: 4 }).map((_, idx) => (
+              <Card key={idx} className="border-slate-200/80 bg-white shadow-xs">
+                <CardContent className="p-5 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <Skeleton className="h-5 w-24 rounded-full" />
+                    <Skeleton className="h-5 w-16 rounded-full" />
+                  </div>
+                  <Skeleton className="h-5 w-3/4" />
+                  <Skeleton className="h-16 w-full rounded-lg" />
+                  <div className="grid grid-cols-2 gap-3">
+                    <Skeleton className="h-12 w-full rounded-lg" />
+                    <Skeleton className="h-12 w-full rounded-lg" />
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        ) : filteredDocs.length === 0 ? (
           <Card className="border-slate-200/80 bg-white shadow-xs">
             <CardContent className="py-12 text-center text-sm text-slate-400">
               Belum ada dokumentasi testing pada filter ini.
@@ -131,6 +160,7 @@ export function TestingDocsPage() {
                     key={doc.id}
                     doc={doc}
                     appName={appName}
+                    onEdit={setEditTarget}
                     onUpdateStatus={updateTestDocStatus}
                     onDelete={deleteTestDoc}
                   />
@@ -148,6 +178,16 @@ export function TestingDocsPage() {
           </>
         )}
       </section>
+
+      <EditTestDocModal
+        doc={editTarget}
+        apps={apps}
+        open={Boolean(editTarget)}
+        onOpenChange={(open) => {
+          if (!open) setEditTarget(null)
+        }}
+        onUpdateTestDoc={updateTestDoc}
+      />
     </DashboardLayout>
   )
 }

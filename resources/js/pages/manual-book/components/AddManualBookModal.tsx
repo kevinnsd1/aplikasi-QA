@@ -64,7 +64,11 @@ export function AddManualBookModal({
     const file = e.target.files?.[0]
     if (!file) return
     setPdfName(file.name)
-    setPdfUrl(URL.createObjectURL(file))
+    const reader = new FileReader()
+    reader.onload = () => {
+      if (typeof reader.result === 'string') setPdfUrl(reader.result)
+    }
+    reader.readAsDataURL(file)
   }
 
   const handleSubmit = (e: React.FormEvent) => {

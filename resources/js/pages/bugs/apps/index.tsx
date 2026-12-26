@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Eye, Trash2 } from 'lucide-react'
+import { Eye, Pencil, Trash2 } from 'lucide-react'
 import { DashboardLayout } from '@/components/DashboardLayout'
 import { PaginationControls } from '@/components/PaginationControls'
 import { Badge } from '@/components/ui/badge'
@@ -19,13 +19,24 @@ import {
   SelectItem,
   SelectTrigger,
 } from '@/components/ui/select'
+import { Skeleton } from '@/components/ui/skeleton'
 import { useQaData, type AppItem } from '@/context/QaDataContext'
 import { AddAppModal } from './components/AddAppModal'
+import { EditAppModal } from './components/EditAppModal'
 
 export function AppsPage() {
-  const { categories, apps, bugs, addApp, deleteApp } = useQaData()
+  const {
+    categories,
+    apps,
+    bugs,
+    loading,
+    addApp,
+    updateApp,
+    deleteApp,
+  } = useQaData()
   const [filterCategory, setFilterCategory] = useState<string>('all')
   const [currentPage, setCurrentPage] = useState(1)
+  const [editTarget, setEditTarget] = useState<AppItem | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<{
     id: string
     name: string
@@ -115,6 +126,34 @@ export function AppsPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-sm">
+                {loading ? (
+                  Array.from({ length: 5 }).map((_, idx) => (
+                    <tr key={idx}>
+                      <td className="py-3.5 pr-4">
+                        <Skeleton className="h-4 w-40" />
+                      </td>
+                      <td className="py-3.5 px-4">
+                        <Skeleton className="h-5 w-24 rounded-full" />
+                      </td>
+                      <td className="py-3.5 px-4">
+                        <Skeleton className="h-4 w-52" />
+                      </td>
+                      <td className="py-3.5 px-4">
+                        <Skeleton className="h-4 w-8 mx-auto" />
+                      </td>
+                      <td className="py-3.5 px-4">
+                        <Skeleton className="h-5 w-16 mx-auto rounded-full" />
+                      </td>
+                      <td className="py-3.5 pl-4 text-right">
+                        <div className="inline-flex gap-1">
+                          <Skeleton className="size-8 rounded-md" />
+                          <Skeleton className="size-8 rounded-md" />
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                ) : (
+                  <>
                 {paginatedApps.map((app) => {
                   const catName =
                     categories.find((c) => c.id === app.categoryId)?.name ?? '-'
@@ -164,6 +203,16 @@ export function AppsPage() {
                             type="button"
                             variant="ghost"
                             size="icon"
+                            onClick={() => setEditTarget(app)}
+                            className="size-8 text-slate-400 hover:text-[#558467] cursor-pointer"
+                            aria-label={`Edit aplikasi ${app.name}`}
+                          >
+                            <Pencil className="size-4" />
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
                             onClick={() =>
                               setDeleteTarget({ id: app.id, name: app.name })
                             }
@@ -187,6 +236,8 @@ export function AppsPage() {
                     </td>
                   </tr>
                 )}
+                  </>
+                )}
               </tbody>
             </table>
           </div>
@@ -206,33 +257,47 @@ export function AppsPage() {
           if (!open) setDetailTarget(null)
         }}
       >
-        <DialogContent className="sm:max-w-[500px] bg-white">
-          <DialogHeader>
-            <DialogTitle className="text-[#17433F]">
+        <DialogContent className="sm:max-w-[560px] max-h-[85vh] overflow-y-auto overflow-x-hidden bg-white">
+          <DialogHeader className="min-w-0 pr-6">
+            <DialogTitle className="text-[#17433F] break-words">
               Detail Aplikasi — {detailTarget?.name}
             </DialogTitle>
-            <DialogDescription>
+            <DialogDescription className="break-words">
               {categories.find((c) => c.id === detailTarget?.categoryId)?.name ??
-                '-'}{' '}
-              • {detailTarget?.description || 'Tidak ada deskripsi'}
+                '-'}
+              {detailTarget?.pic ? ` • PIC: ${detailTarget.pic}` : ''}
+              {detailTarget?.description
+                ? ` • ${detailTarget.description}`
+                : ''}
             </DialogDescription>
           </DialogHeader>
-          <div className="space-y-2 pt-1">
-            <span className="block text-xs font-semibold text-slate-400">
-              Daftar Bug Terkait
-            </span>
-            <ul className="space-y-1.5 text-sm">
+          <div className="space-y-2.5 pt-1 min-w-0">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-slate-400">
+                Daftar Bug Terkait
+              </span>
+              <span className="text-xs font-medium text-slate-500">
+                {bugs.filter((b) => b.appId === detailTarget?.id).length} bug
+              </span>
+            </div>
+            <ul className="space-y-2 text-sm min-w-0">
               {bugs
                 .filter((b) => b.appId === detailTarget?.id)
                 .map((b) => (
                   <li
                     key={b.id}
-                    className="flex items-center justify-between gap-2 rounded-lg bg-[#F7F8F6] px-3 py-2"
+                    className="flex items-start justify-between gap-3 rounded-lg border border-slate-100 bg-[#F7F8F6] px-3.5 py-2.5 min-w-0"
                   >
-                    <span className="truncate font-medium text-[#17433F]">
-                      {b.title}
-                    </span>
+                    <div className="min-w-0 flex-1 space-y-0.5">
+                      <p className="font-medium text-[#17433F] leading-snug break-words">
+                        {b.title}
+                      </p>
+                      <span className="block text-[11px] text-slate-400">
+                        {b.id} • {b.status} • Deadline {b.deadline}
+                      </span>
+                    </div>
                     <Badge
+                      className="shrink-0 mt-0.5"
                       variant={
                         b.priority === 'Critical'
                           ? 'danger'
@@ -247,7 +312,7 @@ export function AppsPage() {
                 ))}
               {bugs.filter((b) => b.appId === detailTarget?.id).length ===
                 0 && (
-                <li className="text-xs text-slate-400">
+                <li className="rounded-lg bg-[#F7F8F6] py-6 text-center text-xs text-slate-400">
                   Belum ada bug tercatat pada aplikasi ini.
                 </li>
               )}
@@ -255,6 +320,16 @@ export function AppsPage() {
           </div>
         </DialogContent>
       </Dialog>
+
+      <EditAppModal
+        app={editTarget}
+        categories={categories}
+        open={Boolean(editTarget)}
+        onOpenChange={(open) => {
+          if (!open) setEditTarget(null)
+        }}
+        onUpdateApp={updateApp}
+      />
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}

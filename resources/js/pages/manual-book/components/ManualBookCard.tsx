@@ -6,6 +6,7 @@ import {
   ExternalLink,
   Eye,
   FileText,
+  Pencil,
   Trash2,
 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
@@ -24,6 +25,7 @@ import type { ManualBookItem } from '@/context/QaDataContext'
 interface ManualBookCardProps {
   book: ManualBookItem
   appName: string
+  onEdit: (book: ManualBookItem) => void
   onDelete: (id: string) => void
 }
 
@@ -58,6 +60,7 @@ startxref
 export function ManualBookCard({
   book,
   appName,
+  onEdit,
   onDelete,
 }: ManualBookCardProps) {
   const [detailOpen, setDetailOpen] = useState(false)
@@ -120,6 +123,16 @@ export function ManualBookCard({
                   aria-label={`Detail ${book.title}`}
                 >
                   <Eye className="size-4" />
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => onEdit(book)}
+                  className="size-7 text-slate-400 hover:text-[#558467] cursor-pointer"
+                  aria-label={`Edit ${book.title}`}
+                >
+                  <Pencil className="size-4" />
                 </Button>
                 <Button
                   type="button"

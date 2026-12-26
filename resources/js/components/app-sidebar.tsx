@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { toast } from 'sonner'
 import {
   BookOpen,
   Bug,
@@ -7,6 +8,7 @@ import {
   ClipboardCheck,
   LayoutDashboard,
   LogOut,
+  Users,
 } from 'lucide-react'
 import veroLogo from '@/assets/logo/verologo-cropped.png'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
@@ -26,6 +28,7 @@ import {
   SidebarMenuSubItem,
   SidebarRail,
 } from '@/components/ui/sidebar'
+import { useAuth } from '@/context/AuthContext'
 
 const bugSubItems = [
   { title: 'Daftar Bug', path: '/bugs/list' },
@@ -36,6 +39,7 @@ const bugSubItems = [
 export function AppSidebar() {
   const navigate = useNavigate()
   const location = useLocation()
+  const { user, logout } = useAuth()
   const isBugRoute = location.pathname.startsWith('/bugs')
   const [bugMenuOpen, setBugMenuOpen] = useState<boolean>(isBugRoute)
   const [logoutOpen, setLogoutOpen] = useState(false)
@@ -192,12 +196,39 @@ export function AppSidebar() {
                   </span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
+
+              {/* Manajemen User */}
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  isActive={location.pathname === '/users'}
+                  tooltip="Manajemen User"
+                  onClick={() => navigate('/users')}
+                  className={`h-11 px-3 text-[15px] font-medium gap-3 overflow-hidden whitespace-nowrap [&>svg]:size-5 [&>svg]:shrink-0 cursor-pointer group-data-[collapsible=icon]:!size-11 group-data-[collapsible=icon]:!p-0 group-data-[collapsible=icon]:justify-center ${
+                    location.pathname === '/users'
+                      ? '!bg-[#4B1426] !text-[#EFEABB] font-semibold [&>svg]:!text-[#EFEABB] hover:!bg-[#4B1426]'
+                      : 'text-[#17433F] [&>svg]:text-[#558467] hover:bg-[#4B1426]/10'
+                  }`}
+                >
+                  <Users />
+                  <span className="group-data-[collapsible=icon]:hidden">
+                    Manajemen User
+                  </span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
 
       <SidebarFooter className="border-t border-sidebar-border px-3 py-3 group-data-[collapsible=icon]:px-0">
+        {user && (
+          <div className="mb-2 px-3 py-2 rounded-lg bg-[#F7F8F6] group-data-[collapsible=icon]:hidden">
+            <p className="truncate text-xs font-semibold text-[#17433F]">
+              {user.name}
+            </p>
+            <p className="truncate text-[11px] text-slate-500">{user.email}</p>
+          </div>
+        )}
         <SidebarMenu className="group-data-[collapsible=icon]:items-center">
           <SidebarMenuItem>
             <SidebarMenuButton
@@ -224,7 +255,14 @@ export function AppSidebar() {
         confirmLabel="Ya, Keluar"
         cancelLabel="Batal"
         icon={<LogOut className="size-5" />}
-        onConfirm={() => navigate('/login')}
+        onConfirm={() => {
+          void logout().then(() => {
+            toast.success('Berhasil keluar', {
+              description: 'Sesi Anda telah diakhiri.',
+            })
+            navigate('/login', { replace: true })
+          })
+        }}
       />
     </Sidebar>
   )

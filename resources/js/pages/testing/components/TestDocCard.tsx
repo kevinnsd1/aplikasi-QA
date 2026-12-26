@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Calendar, Eye, Image as ImageIcon, Trash2 } from 'lucide-react'
+import { Calendar, Eye, Image as ImageIcon, Pencil, Trash2 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -23,6 +23,7 @@ import type { TestDocItem, TestStatus } from '@/context/QaDataContext'
 interface TestDocCardProps {
   doc: TestDocItem
   appName: string
+  onEdit: (doc: TestDocItem) => void
   onUpdateStatus: (id: string, status: TestStatus) => void
   onDelete: (id: string) => void
 }
@@ -30,6 +31,7 @@ interface TestDocCardProps {
 export function TestDocCard({
   doc,
   appName,
+  onEdit,
   onUpdateStatus,
   onDelete,
 }: TestDocCardProps) {
@@ -59,6 +61,16 @@ export function TestDocCard({
                 aria-label={`Detail dokumentasi ${doc.id}`}
               >
                 <Eye className="size-4" />
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                onClick={() => onEdit(doc)}
+                className="size-7 text-slate-400 hover:text-[#558467] cursor-pointer"
+                aria-label={`Edit dokumentasi ${doc.id}`}
+              >
+                <Pencil className="size-4" />
               </Button>
               <Button
                 type="button"

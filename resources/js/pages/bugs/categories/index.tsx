@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Eye, Trash2 } from 'lucide-react'
+import { Eye, Pencil, Trash2 } from 'lucide-react'
 import { DashboardLayout } from '@/components/DashboardLayout'
 import { PaginationControls } from '@/components/PaginationControls'
 import { Button } from '@/components/ui/button'
@@ -12,12 +12,22 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import { Skeleton } from '@/components/ui/skeleton'
 import { useQaData, type CategoryItem } from '@/context/QaDataContext'
 import { AddCategoryModal } from './components/AddCategoryModal'
+import { EditCategoryModal } from './components/EditCategoryModal'
 
 export function CategoriesPage() {
-  const { categories, apps, addCategory, deleteCategory } = useQaData()
+  const {
+    categories,
+    apps,
+    loading,
+    addCategory,
+    updateCategory,
+    deleteCategory,
+  } = useQaData()
   const [currentPage, setCurrentPage] = useState(1)
+  const [editTarget, setEditTarget] = useState<CategoryItem | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<{
     id: string
     name: string
@@ -67,6 +77,28 @@ export function CategoriesPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-sm">
+                {loading ? (
+                  Array.from({ length: 4 }).map((_, idx) => (
+                    <tr key={idx}>
+                      <td className="py-3.5 pr-4">
+                        <Skeleton className="h-4 w-32" />
+                      </td>
+                      <td className="py-3.5 px-4">
+                        <Skeleton className="h-4 w-56" />
+                      </td>
+                      <td className="py-3.5 px-4">
+                        <Skeleton className="h-4 w-20 mx-auto" />
+                      </td>
+                      <td className="py-3.5 pl-4 text-right">
+                        <div className="inline-flex gap-1">
+                          <Skeleton className="size-8 rounded-md" />
+                          <Skeleton className="size-8 rounded-md" />
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                ) : (
+                  <>
                 {paginatedCategories.map((cat) => {
                   const appCount = apps.filter(
                     (a) => a.categoryId === cat.id,
@@ -101,6 +133,16 @@ export function CategoriesPage() {
                             type="button"
                             variant="ghost"
                             size="icon"
+                            onClick={() => setEditTarget(cat)}
+                            className="size-8 text-slate-400 hover:text-[#558467] cursor-pointer"
+                            aria-label={`Edit kategori ${cat.name}`}
+                          >
+                            <Pencil className="size-4" />
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
                             onClick={() =>
                               setDeleteTarget({ id: cat.id, name: cat.name })
                             }
@@ -123,6 +165,8 @@ export function CategoriesPage() {
                       Belum ada kategori aplikasi.
                     </td>
                   </tr>
+                )}
+                  </>
                 )}
               </tbody>
             </table>
@@ -177,6 +221,15 @@ export function CategoriesPage() {
           </div>
         </DialogContent>
       </Dialog>
+
+      <EditCategoryModal
+        category={editTarget}
+        open={Boolean(editTarget)}
+        onOpenChange={(open) => {
+          if (!open) setEditTarget(null)
+        }}
+        onUpdateCategory={updateCategory}
+      />
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}

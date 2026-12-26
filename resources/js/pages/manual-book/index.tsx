@@ -8,14 +8,24 @@ import {
   SelectItem,
   SelectTrigger,
 } from '@/components/ui/select'
-import { useQaData } from '@/context/QaDataContext'
+import { Skeleton } from '@/components/ui/skeleton'
+import { useQaData, type ManualBookItem } from '@/context/QaDataContext'
 import { AddManualBookModal } from './components/AddManualBookModal'
+import { EditManualBookModal } from './components/EditManualBookModal'
 import { ManualBookCard } from './components/ManualBookCard'
 
 export function ManualBookPage() {
-  const { apps, manualBooks, addManualBook, deleteManualBook } = useQaData()
+  const {
+    apps,
+    manualBooks,
+    loading,
+    addManualBook,
+    updateManualBook,
+    deleteManualBook,
+  } = useQaData()
   const [filterApp, setFilterApp] = useState<string>('all')
   const [currentPage, setCurrentPage] = useState(1)
+  const [editTarget, setEditTarget] = useState<ManualBookItem | null>(null)
   const pageSize = 6
 
   const filteredBooks =
@@ -85,7 +95,23 @@ export function ManualBookPage() {
           Menampilkan {filteredBooks.length} manual book
         </p>
 
-        {filteredBooks.length === 0 ? (
+        {loading ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+            {Array.from({ length: 6 }).map((_, idx) => (
+              <Card key={idx} className="border-slate-200/80 bg-white shadow-xs overflow-hidden">
+                <Skeleton className="h-36 w-full rounded-none" />
+                <CardContent className="p-4 space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <Skeleton className="h-4 w-20 rounded-full" />
+                    <Skeleton className="h-4 w-12 rounded-full" />
+                  </div>
+                  <Skeleton className="h-5 w-4/5" />
+                  <Skeleton className="h-10 w-full" />
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        ) : filteredBooks.length === 0 ? (
           <Card className="border-slate-200/80 bg-white shadow-xs">
             <CardContent className="py-12 text-center text-sm text-slate-400">
               Belum ada manual book pada filter ini.
@@ -102,6 +128,7 @@ export function ManualBookPage() {
                     key={book.id}
                     book={book}
                     appName={appName}
+                    onEdit={setEditTarget}
                     onDelete={deleteManualBook}
                   />
                 )
@@ -118,6 +145,16 @@ export function ManualBookPage() {
           </>
         )}
       </section>
+
+      <EditManualBookModal
+        book={editTarget}
+        apps={apps}
+        open={Boolean(editTarget)}
+        onOpenChange={(open) => {
+          if (!open) setEditTarget(null)
+        }}
+        onUpdateManualBook={updateManualBook}
+      />
     </DashboardLayout>
   )
 }

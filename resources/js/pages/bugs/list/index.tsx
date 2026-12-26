@@ -8,15 +8,19 @@ import {
   SelectItem,
   SelectTrigger,
 } from '@/components/ui/select'
-import { useQaData } from '@/context/QaDataContext'
+import { Skeleton } from '@/components/ui/skeleton'
+import { useQaData, type BugItem } from '@/context/QaDataContext'
 import { AddBugModal } from './components/AddBugModal'
 import { BugCard } from './components/BugCard'
+import { EditBugModal } from './components/EditBugModal'
 
 export function BugsListPage() {
   const {
     apps,
     bugs,
+    loading,
     addBug,
+    updateBug,
     updateBugPriority,
     updateBugStatus,
     deleteBug,
@@ -24,6 +28,7 @@ export function BugsListPage() {
 
   const [filterApp, setFilterApp] = useState<string>('all')
   const [currentPage, setCurrentPage] = useState(1)
+  const [editTarget, setEditTarget] = useState<BugItem | null>(null)
   const pageSize = 6
 
   const filteredBugs =
@@ -91,7 +96,26 @@ export function BugsListPage() {
           Menampilkan {filteredBugs.length} bug
         </p>
 
-        {filteredBugs.length === 0 ? (
+        {loading ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            {Array.from({ length: 6 }).map((_, idx) => (
+              <Card key={idx} className="border-slate-200/80 bg-white shadow-xs">
+                <CardContent className="p-5 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <Skeleton className="h-5 w-20 rounded-full" />
+                    <Skeleton className="h-5 w-16 rounded-full" />
+                  </div>
+                  <Skeleton className="h-5 w-full" />
+                  <Skeleton className="h-4 w-2/3" />
+                  <div className="grid grid-cols-2 gap-2 pt-2">
+                    <Skeleton className="h-8 w-full rounded-md" />
+                    <Skeleton className="h-8 w-full rounded-md" />
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        ) : filteredBugs.length === 0 ? (
           <Card className="border-slate-200/80 bg-white shadow-xs">
             <CardContent className="py-12 text-center text-sm text-slate-400">
               Belum ada bug tercatat pada filter ini.
@@ -108,6 +132,7 @@ export function BugsListPage() {
                     key={bug.id}
                     bug={bug}
                     appName={appName}
+                    onEdit={setEditTarget}
                     onUpdatePriority={updateBugPriority}
                     onUpdateStatus={updateBugStatus}
                     onDelete={deleteBug}
@@ -126,6 +151,16 @@ export function BugsListPage() {
           </>
         )}
       </section>
+
+      <EditBugModal
+        bug={editTarget}
+        apps={apps}
+        open={Boolean(editTarget)}
+        onOpenChange={(open) => {
+          if (!open) setEditTarget(null)
+        }}
+        onUpdateBug={updateBug}
+      />
     </DashboardLayout>
   )
 }

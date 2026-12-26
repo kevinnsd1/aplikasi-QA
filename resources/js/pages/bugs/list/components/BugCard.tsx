@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Calendar, Eye, Trash2 } from 'lucide-react'
+import { Calendar, Eye, Pencil, Trash2 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -43,6 +43,7 @@ const statusVariant: Record<BugStatus, 'danger' | 'warning' | 'success'> = {
 interface BugCardProps {
   bug: BugItem
   appName: string
+  onEdit: (bug: BugItem) => void
   onUpdatePriority: (id: string, priority: BugPriority) => void
   onUpdateStatus: (id: string, status: BugStatus) => void
   onDelete: (id: string) => void
@@ -51,6 +52,7 @@ interface BugCardProps {
 export function BugCard({
   bug,
   appName,
+  onEdit,
   onUpdatePriority,
   onUpdateStatus,
   onDelete,
@@ -81,6 +83,16 @@ export function BugCard({
               aria-label={`Detail bug ${bug.id}`}
             >
               <Eye className="size-4" />
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={() => onEdit(bug)}
+              className="size-7 text-slate-400 hover:text-[#558467] cursor-pointer"
+              aria-label={`Edit bug ${bug.id}`}
+            >
+              <Pencil className="size-4" />
             </Button>
             <Button
               type="button"
